@@ -108,8 +108,17 @@ Fallback if you skip this: pick your Ollama model as the brain at init. It works
 curl -fsSL https://raw.githubusercontent.com/FuFicFac/foreman-company-builder/main/scripts/install.sh -o /tmp/foreman-install.sh
 less /tmp/foreman-install.sh          # read it before running
 zsh /tmp/foreman-install.sh
-source ~/.zshrc                        # or: source ~/.bashrc
 ```
+
+**WSL gotcha: the installer writes its PATH line to `~/.zshrc` only, but Ubuntu's default shell is bash.** So `foreman` will report "command not found" in your normal shell even after a successful install. Copy the PATH line over and reload:
+
+```bash
+grep "foreman" ~/.zshrc >> ~/.bashrc
+source ~/.bashrc
+foreman --help
+```
+
+If Ubuntu ever suggests `sudo apt install ruby-foreman`, ignore it. That is an unrelated Ruby tool that happens to share the name; installing it will shadow the real Foreman.
 
 ## 7. Initialize
 
@@ -157,6 +166,4 @@ The human does exactly four things: the WSL install and reboot, two browser logi
 - **PowerShell vs Ubuntu.** The single most common failure is pasting Linux commands into PowerShell. See the checklist note in section 0.
 - **PaperClip detection is optional.** `foreman init` looks for PaperClip on `localhost:3100/3000/8080`. If PaperClip runs on the Windows side, WSL2 only reaches Windows localhost with mirrored networking: create `%UserProfile%\.wslconfig` containing `[wsl2]` and `networkingMode=mirrored`, then run `wsl --shutdown` and reopen Ubuntu. Headless Foreman does not need any of this.
 - **Auth is per environment.** Windows-side logins do not carry into WSL2. Log in once inside Ubuntu and it sticks.
-- **Big models stay on Windows.** Only the thin wrapper lives in WSL2. If the machine later gets a GPU, the same Windows Ollama gets faster and WSL2 keeps calling it unchanged.
-- **Nested virtualization.** If Windows runs inside a VM (Unraid, Proxmox, ESXi), enable nested virtualization on the host first, or `wsl --install` fails with a virtualization error.
-- **File access both ways.** Ubuntu sees Windows at `/mnt/c/...`. Windows sees Ubuntu at `\\wsl$\Ubuntu\home\...` in Explorer. Keep Foreman workspaces on whichever side you prefer; `/mnt/c` paths work fine in Foreman commands.
+- **Big models stay on Windows.** Only the thin wrapper lives in WSL2. If the machine later gets a GPU, the same Windows Ollama gets faster and WSL2 
